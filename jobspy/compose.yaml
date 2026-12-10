@@ -1,6 +1,7 @@
 services:
   jobspy-api:
     image: rainmanjam/jobspy-api:latest
+    init: true
     container_name: jobspy-api
     restart: unless-stopped
     environment:
