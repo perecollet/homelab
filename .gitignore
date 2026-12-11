@@ -42,3 +42,4 @@ n8n/db-data/
 # Jellyfin runtime data
 jellyfin/config/
 jellyfin/cache/
+mail-agent/
