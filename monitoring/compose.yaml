@@ -37,7 +37,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       # Descomenta cuando el PR de métricas de mail_agent esté mergeado
       # (si la carpeta no existe, Docker la crea como root dentro del repo y rompe el git pull):
-      # - ../mail_agent/docs/grafana:/etc/grafana/dashboards/mail-agent:ro
+      - ../mail_agent/docs/grafana:/etc/grafana/dashboards/mail-agent:ro
     networks:
       - monitoring
       - proxy-nw
