@@ -13,6 +13,7 @@ include:
   - path: ./jobspy/compose.yaml
   - path: ./watchtower/compose.yaml
   - path: ./mail_agent/compose.yaml
+  - path: ./monitoring/compose.yaml
 
 networks:
   # This is the "internal highway" for all your apps

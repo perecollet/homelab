@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          host: m7-homelab
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # Aparece como DOWN hasta que mail_agent exponga /actuator/prometheus
+  - job_name: mail-agent
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["mail-agent:8080"]

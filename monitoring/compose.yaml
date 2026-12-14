@@ -1,0 +1,90 @@
+# Observabilidad del homelab: Prometheus + Grafana + node-exporter + cAdvisor.
+# Se incluye desde el compose raíz (proyecto perecollet-homelab).
+# Ningún puerto se publica: Grafana se sirve por Caddy (solo LAN/WireGuard).
+
+services:
+  prometheus:
+    image: prom/prometheus:latest   # fija una versión concreta cuando lo tengas estable
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=5GB
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - monitoring
+      - mail-agent
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  grafana:
+    image: grafana/grafana-oss:latest   # fija una versión concreta cuando lo tengas estable
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.perecollet.dev
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      # Descomenta cuando el PR de métricas de mail_agent esté mergeado
+      # (si la carpeta no existe, Docker la crea como root dentro del repo y rompe el git pull):
+      # - ../mail_agent/docs/grafana:/etc/grafana/dashboards/mail-agent:ro
+    networks:
+      - monitoring
+      - proxy-nw
+    depends_on:
+      - prometheus
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    pid: host
+    command:
+      - --path.rootfs=/host
+    volumes:
+      - /:/host:ro,rslave
+    networks:
+      - monitoring
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - monitoring
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  monitoring:
+    name: monitoring
+  mail-agent:
+    name: perecollet-homelab_egress
+    external: true
+  # Declara proxy-nw EXACTAMENTE igual que en caddy/compose.yaml
+  # (copia ese bloque aquí en lugar de este):
+  proxy-nw:
+    external: true
