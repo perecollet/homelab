@@ -1,60 +1,64 @@
 {
-    email {env.ACME_EMAIL}
-    acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	email {env.ACME_EMAIL}
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 }
 
 # --- Internal HTTP listener for Cloudflare Tunnel (no redirect) ---
 :2080 {
-    @portfolio host perecollet.dev
-    handle @portfolio {
-        reverse_proxy portfolio_site:80
-    }
+	@portfolio host perecollet.dev
+	handle @portfolio {
+		reverse_proxy portfolio_site:80
+	}
 
-    @photos host photos.perecollet.dev
-    handle @photos {
-        reverse_proxy immich_server:2283
-    }
+	@photos host photos.perecollet.dev
+	handle @photos {
+		reverse_proxy immich_server:2283
+	}
 
-    @files host files.perecollet.dev
-    handle @files {
-        reverse_proxy filebrowser:80
-    }
+	@files host files.perecollet.dev
+	handle @files {
+		reverse_proxy filebrowser:80
+	}
 
-    @n8n host n8n.perecollet.dev
-    handle @n8n {
-        reverse_proxy n8n:5678 {
-            header_up X-Real-IP {remote}
-        }
-    }
+	@n8n host n8n.perecollet.dev
+	handle @n8n {
+		reverse_proxy n8n:5678 {
+			header_up X-Real-IP {remote}
+		}
+	}
 }
 
 # --- HTTPS (LAN access) ---
 
 perecollet.dev {
-    reverse_proxy portfolio_site:80
+	reverse_proxy portfolio_site:80
 }
 
 photos.perecollet.dev {
-    reverse_proxy immich_server:2283
+	reverse_proxy immich_server:2283
 }
 
 ads.perecollet.dev {
-    reverse_proxy adguard:80
+	reverse_proxy adguard:80
 }
 
 n8n.perecollet.dev {
-    reverse_proxy n8n:5678 {
-        header_up X-Real-IP {remote}
-    }
+	reverse_proxy n8n:5678 {
+		header_up X-Real-IP {remote}
+	}
 }
 
 files.perecollet.dev {
-    request_body {
-        max_size 50GB
-    }
-    reverse_proxy filebrowser:80
+	request_body {
+		max_size 50GB
+	}
+	reverse_proxy filebrowser:80
 }
 
 stream.perecollet.dev {
-    reverse_proxy jellyfin:8096
+	reverse_proxy jellyfin:8096
+}
+
+grafana.perecollet.dev {
+	reverse_proxy grafana:3000
 }
