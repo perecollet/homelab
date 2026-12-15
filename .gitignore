@@ -43,5 +43,6 @@ n8n/db-data/
 jellyfin/config/
 jellyfin/cache/
 
+agent-office/
 mail_agent/
 !.env.example
