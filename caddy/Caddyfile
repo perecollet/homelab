@@ -62,3 +62,21 @@ stream.perecollet.dev {
 grafana.perecollet.dev {
 	reverse_proxy grafana:3000
 }
+# Site block to append to the Caddyfile of the homelab, which already has the global options (email, acme_dns).
+office.perecollet.dev {
+	# remote_ip, not client_ip: it is the address of the connection, which nothing in front can set.
+	# 192.168.1.0/24 is the LAN. 172.19.0.1 is the gateway of proxy-nw: clients that come in through the host,
+	# such as WireGuard ones, reach Caddy through Docker's proxy and show up with that address. Do not allow
+	# 172.19.0.0/16 or private_ranges: cloudflared is on that network and the tunnel could get in.
+	@allowed remote_ip 192.168.1.0/24 172.19.0.1
+
+	# route keeps the order as written, so the 403 comes first whatever the directive order is.
+	route {
+		handle @allowed {
+			# No flush_interval and no encode: Caddy already sends text/event-stream at once, and with
+			# flush_interval -1 it would not cancel the backend request when the client leaves.
+			reverse_proxy agent-office:8080
+		}
+		respond 403
+	}
+}
